@@ -2,6 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { money, discountPct } from '../hooks/useCountdown';
 import { Icon, Photo } from './Shell';
 import { REWIND_PAYMENTS, REWIND_PRODUCTS } from '../data';
+import PaymentCard from './PaymentCard';
 
 /* ---------- LazyImage (for real product photos) ---------- */
 function LazyImage({ src, alt, className }) {
@@ -214,6 +215,7 @@ export function Checkout({ open, items, onClose, onPlaced }) {
   const [payment, setPayment] = useState('card');
   const [placed, setPlaced] = useState(false);
   const [processing, setProcessing] = useState(false);
+  const [cardValid, setCardValid] = useState(false);
 
   if (!open) return null;
   if (placed) {
@@ -285,11 +287,7 @@ export function Checkout({ open, items, onClose, onPlaced }) {
             </div>
             {payment === 'card' && (
               <div className="rw-card-fields">
-                <input className="rw-input" type="text" placeholder="Card number" defaultValue="4242 4242 4242 4242" />
-                <div className="rw-input-row">
-                  <input className="rw-input" type="text" placeholder="MM / YY" defaultValue="12 / 27" />
-                  <input className="rw-input" type="text" placeholder="CVC" defaultValue="123" />
-                </div>
+                <PaymentCard amount={money(total)} onChange={({ valid }) => setCardValid(valid)} />
               </div>
             )}
             <div className="rw-co-config">
@@ -328,7 +326,8 @@ export function Checkout({ open, items, onClose, onPlaced }) {
           <div className="rw-sum-total">
             <div><span>Total</span><b>{money(total)}</b></div>
           </div>
-          <button className="rw-btn rw-btn-pri rw-btn-full" disabled={processing}
+          <button className="rw-btn rw-btn-pri rw-btn-full"
+            disabled={processing || (payment === 'card' && !cardValid)}
             onClick={handlePay}>
             {processing ? <><i className="rw-spinner" /> Processing…</> : `Pay ${money(total)}`}
           </button>
