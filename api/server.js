@@ -495,7 +495,7 @@ async function lookupProductPrice(id) {
     const key = process.env.VITE_SUPABASE_ANON_KEY;
     if (!SUPABASE_URL || !key) return null;
     const r = await fetch(`${SUPABASE_URL}/rest/v1/custom_products?product_id=eq.${encodeURIComponent(id)}&select=price`, {
-      headers: { apikey: *** Authorization: *** ${key}` },
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
     });
     const data = await r.json();
     if (Array.isArray(data) && data.length > 0 && data[0].price != null) {
@@ -509,7 +509,7 @@ async function lookupProductPrice(id) {
       const key = process.env.VITE_SUPABASE_ANON_KEY;
       if (!SUPABASE_URL || !key) return null;
       const r = await fetch(`${SUPABASE_URL}/rest/v1/custom_products?id=eq.${encodeURIComponent(id)}&select=price`, {
-        headers: { apikey: *** Authorization: *** ${key}` },
+        headers: { apikey: key, Authorization: `Bearer ${key}` },
       });
       const data = await r.json();
       if (Array.isArray(data) && data.length > 0 && data[0].price != null) {
@@ -790,7 +790,7 @@ app.post('/api/create-payment-intent', strictLimiter, async (req, res) => {
         let product = null;
         // Try by product_id first
         let r = await fetch(`${SUPABASE_URL}/rest/v1/custom_products?product_id=eq.${encodeURIComponent(pid)}&select=stock,name,id`, {
-          headers: { apikey: *** Authorization: *** ${SERVICE_KEY}` },
+          headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` },
         });
         let data = await r.json();
         if (Array.isArray(data) && data.length > 0) {
@@ -799,7 +799,7 @@ app.post('/api/create-payment-intent', strictLimiter, async (req, res) => {
         // Fallback: try by numeric id (legacy custom products)
         if (!product && /^\d+$/.test(pid)) {
           r = await fetch(`${SUPABASE_URL}/rest/v1/custom_products?id=eq.${encodeURIComponent(pid)}&select=stock,name,id`, {
-            headers: { apikey: *** Authorization: *** ${SERVICE_KEY}` },
+            headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` },
           });
           data = await r.json();
           if (Array.isArray(data) && data.length > 0) {
@@ -895,7 +895,7 @@ app.post('/api/create-payment-intent', strictLimiter, async (req, res) => {
       if (SERVICE_KEY) {
         fetch(`${SUPABASE_URL}/rest/v1/webhook_events`, {
           method: 'POST',
-          headers: { apikey: *** Authorization: *** ${SERVICE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
           body: JSON.stringify({ source: 'stripe', event: 'payment.failed', payload: JSON.stringify({ error: stripeMsg || errMsg, code: errCode, amount: finalTotal || 0, orderNum: req.body?.orderNum || 'unknown' }) }),
         }).catch(() => {});
       }
@@ -1023,7 +1023,7 @@ app.post('/api/stripe-webhook', async (req, res) => {
       try {
         // Webhook idempotency: skip if order already exists
         const check = await fetch(`${SUPABASE_URL}/rest/v1/orders?order_num=eq.${encodeURIComponent(orderNum)}&select=id`, {
-          headers: { apikey: *** Authorization: *** ${SERVICE_KEY}` },
+          headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` },
         });
         const existing = await check.json();
         if (Array.isArray(existing) && existing.length > 0) {
@@ -1497,10 +1497,6 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Internal server error. Please try again or contact support.' });
 });
 
-// ── Start server ──
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`REWIND API running on port ${PORT}`);
-});
 
 // Export for Vercel serverless
 export default app;
